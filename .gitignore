@@ -1,0 +1,5 @@
+*.filters
+*.user
+.vs/
+Lesson/
+x64/
