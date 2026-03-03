@@ -1,5 +1,5 @@
 #include<iostream>
-
+#include<string>
 //пирамида
 struct Node
 {
@@ -51,10 +51,8 @@ public:
 
 	int ParrentIndex(int child_index)
 	{
-		if (child_index==0)
-			throw std::out_of_range("Выход за пределы пирамиды");
-		int test = child_index - 1;
-		int test1 = test / 2;
+		if (child_index == 0)
+			return 0;
 		int index = static_cast<int>((child_index - 1) / 2);
 		return index;
 	}
@@ -74,10 +72,40 @@ public:
 		return true;
 	}
 
+	bool CheckUp(int index)
+	{
+		
+		if (index==0)
+			return false;
+		return true;
+	}
+
 	int GetLevel(int parrent_index)
 	{
-		double test = log2(parrent_index + 1);
-		return static_cast<int>(log2(parrent_index+1))+1;
+		
+		return static_cast<int>(log2(parrent_index+1));
+	}
+
+	std::string GetText(int index, Heap heap,std::string& command)
+	{
+		std::string text;
+		if (index == 0)
+			text = "root";
+		else if (command == "right" || command =="left" )
+		{
+			std::string bracket_left = "(";
+			std::string bracket_right = ")";
+			text = command + bracket_left + std::to_string(heap.ValueGetIndex(heap.ParrentIndex(index))) + bracket_right;
+		}
+		else if (command == "up")
+		{
+			std::string bracket_left = "(";
+			std::string bracket_right = ")";
+
+			text = command + bracket_left + std::to_string(heap.ValueGetIndex(heap.ParrentIndex(index))) + bracket_right;
+		}
+	
+		return text;
 	}
 
 private:
@@ -98,13 +126,29 @@ void Print(Heap& heap, int size)
 	{
 		if (!heap.CheckLeftChicld(i))
 			break;
-		std::cout << heap.GetLevel(i) <<" left (" << heap.ValueGetIndex(i) << ")  " << heap.ValueGetIndex(heap.LeftIndex(i)) << std::endl;
+		std::cout << heap.GetLevel(i)+1 <<" left (" << heap.ValueGetIndex(i) << ")  " << heap.ValueGetIndex(heap.LeftIndex(i)) << std::endl;
 		if (!heap.ChecRightChicld(i))
 			break;
-		std::cout << heap.GetLevel(i) << " right (" << heap.ValueGetIndex(i) << ")  " << heap.ValueGetIndex(heap.RightIndex(i)) << std::endl;
+		std::cout << heap.GetLevel(i)+1 << " right (" << heap.ValueGetIndex(i) << ")  " << heap.ValueGetIndex(heap.RightIndex(i)) << std::endl;
 	}
 }
 
+enum class Command
+{
+	up, left, right,exit
+};
+
+Command TransformEnumClassCommand(const std::string& command)
+{
+	
+	if (command == "right")
+		return Command::right;
+	else if (command == "left")
+		return Command::left;
+	else if (command == "up")
+		return Command::up;
+	return Command::exit;
+}
 
 int main()
 {
@@ -115,18 +159,58 @@ int main()
 		int array[] = { 1,3,6,5,9,8 };
 		Heap heap(array, 6);
 		Print(heap, 6);
-		std::cout << std::endl;
-		int array1[] = { 94,67,18,44,55,12,6,42 };
-		Heap heap1(array1, 8);
-		Print(heap1, 8);
-		std::cout << std::endl;
-		int array2[] = { 16,11,9,10,5,6,8,1,2,3 };
-		Heap heap2(array2, 10);
-		Print(heap2, 10);
-		std::cout << std::endl;
+		
+		int index = 0;
+		bool exit = true;
+		std::string command;
+		while (exit)
+		{
+	
+			
+			std::cout << "Вы находитесь здесь: " << heap.GetLevel(index) << " " << heap.GetText(index,heap, command) << " " << heap.ValueGetIndex(index) << std::endl;
+			std::cout << "Введите команду: ";
+			std::cin >> command;
+			Command user_command = TransformEnumClassCommand(command);
+			switch (user_command)
+			{
+			case Command::left:
+				if(heap.CheckLeftChicld(index))
+				{
+					index = heap.LeftIndex(index);
+					std::cout << "Ok" << std::endl;
+				}
+				else
+				{
+					std::cout << "Ошибка! Отсутствует правый потомок" << std::endl;
+				}
+				break;
+			case Command::up:
+				if (heap.CheckUp(index))
+				{
+					index = heap.ParrentIndex(index);
+					std::cout << "Ok" << std::endl;
+				}
+				else
+					std::cout << "Ошибка! Отсутствует родитель" << std::endl;
+				break;
+			case Command::right:
+				if (heap.ChecRightChicld(index))
+				{
+					index = heap.RightIndex(index);
+					std::cout << "Ok" << std::endl;
+				}
+				else
+				{
+					std::cout << "Ошибка! Отсутствует правый потомок" << std::endl;
+				}
+				break;
+			case Command::exit:
+				exit = false;
+			}
+		}
 	}
-	catch (...)
+	catch (std::out_of_range e)
 	{
-
+		std::cout << e.what() << std::endl;
 	}
 }
